@@ -5,23 +5,5 @@
       "authorEmail": "christophe@hurpeau.com",
       "authorUrl": "https://christophe.hurpeau.com"
     }
-  },
-  "pob": {
-    "project": {
-      "type": "lib",
-      "packageManager": "pnpm",
-      "ci": true
-    },
-    "renovate": {
-      "enable": true
-    },
-    "lib": {
-      "documentation": true,
-      "testing": {
-        "codecov": true,
-        "runner": "node"
-      },
-      "e2e": true
-    }
   }
 }
