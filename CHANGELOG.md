@@ -3,6 +3,21 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.5.0](https://github.com/christophehurpeau/error-html/compare/v0.4.1...v0.5.0) (2026-12-20)
+
+### Features
+
+* **deps:** update dependency highlight.js to ^11.12.0 ([#9](https://github.com/christophehurpeau/error-html/issues/9))
+* **deps:** update dependency highlight.js to ^11.13.0 ([#51](https://github.com/christophehurpeau/error-html/issues/51))
+
+### Bug Fixes
+
+* **deps:** refresh minimatch and cross-spawn in lockfile ([#42](https://github.com/christophehurpeau/error-html/issues/42))
+* **deps:** update brace-expansion to patched versions ([#18](https://github.com/christophehurpeau/error-html/issues/18))
+* **deps:** update handlebars to 4.7.10 ([#20](https://github.com/christophehurpeau/error-html/issues/20))
+* **deps:** update markdown-it to 14.3.2 ([#19](https://github.com/christophehurpeau/error-html/issues/19))
+* **deps:** update markdown-it to 14.3.3 ([#28](https://github.com/christophehurpeau/error-html/issues/28))
+
 ## [0.4.1](https://github.com/christophehurpeau/error-html/compare/v0.4.0...v0.4.1) (2026-07-14)
 
 Note: no notable changes
