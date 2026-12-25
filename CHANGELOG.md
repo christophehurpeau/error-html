@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.6.0](https://github.com/christophehurpeau/error-html/compare/v0.5.1...v0.6.0) (2026-12-25)
+
+### ⚠ BREAKING CHANGES
+
+* **deps:** drop Node 22, engines.node is now ^24.24.0 || >=26.15.0
+
+### Bug Fixes
+
+* **deps:** refresh parse5 ([#57](https://github.com/christophehurpeau/error-html/issues/57))
+
+### Miscellaneous Chores
+
+* **deps:** update @pob/root to 30.0.0 ([#58](https://github.com/christophehurpeau/error-html/issues/58))
+
 ## [0.5.1](https://github.com/christophehurpeau/error-html/compare/v0.5.0...v0.5.1) (2026-12-25)
 
 ### Bug Fixes
