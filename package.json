@@ -58,7 +58,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
-    "@pob/eslint-config": "68.10.0",
+    "@pob/eslint-config": "68.11.0",
     "@pob/rollup-esbuild": "12.4.0",
     "@pob/root": "29.6.0",
     "@types/node": "26.1.1",
