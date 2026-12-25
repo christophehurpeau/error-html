@@ -31,7 +31,7 @@
   "scripts": {
     "build": "pnpm run clean:build && rollup --config rollup.config.mjs && pnpm run build:definitions",
     "build:definitions": "tsrs -p tsconfig.json",
-    "clean": "rm -Rf docs dist",
+    "clean": "pnpm run clean:build",
     "clean:build": "pob-esbuild-clean-out dist",
     "format": "oxfmt",
     "format:check": "oxfmt --check .",
@@ -49,7 +49,7 @@
     "test:watch": "TZ=UTC node --test 'src/**/*.test.ts'",
     "tsc": "tsrs && tsrs -p tsconfig.tools.json",
     "tsc:go": "tsc && tsc -p tsconfig.tools.json",
-    "watch": "pob-watch"
+    "watch": "pnpm run clean:build && rollup --config rollup.config.mjs --watch"
   },
   "dependencies": {
     "errorstacks": "^2.4.2",
@@ -60,7 +60,7 @@
     "@playwright/test": "1.66.1",
     "@pob/eslint-config": "69.0.0",
     "@pob/rollup-esbuild": "13.0.0",
-    "@pob/root": "30.0.0",
+    "@pob/root": "30.1.0",
     "@types/node": "26.1.1",
     "@typescript/native": "npm:typescript@7.1.2",
     "eslint": "10.17.0",
