@@ -39,7 +39,6 @@
 `,(0,n.jsxs)(e.ul,{children:[`
 `,(0,n.jsxs)(e.li,{children:[(0,n.jsx)(e.strong,{children:"Create the renderer once."})," It keeps no state between two errors."]}),`
 `,(0,n.jsxs)(e.li,{children:[(0,n.jsx)(e.strong,{children:"Convert what is not an error."})," Any value can be thrown. ",(0,n.jsx)(e.code,{children:"render"})," throws on ",(0,n.jsx)(e.code,{children:"null"})," and ",(0,n.jsx)(e.code,{children:"undefined"}),', and shows the title "undefined" for a string.']}),`
-`,(0,n.jsxs)(e.li,{children:[(0,n.jsx)(e.strong,{children:"Put nothing after the result in the page."})," The fragment does not close its first ",(0,n.jsx)(e.code,{children:"<div>"}),", so the elements that follow it end up inside."]}),`
 `,(0,n.jsxs)(e.li,{children:[(0,n.jsx)(e.strong,{children:"Do not change the message of an error."})," When it differs from the one in the stack, the frames are shown without their source code."]}),`
 `,(0,n.jsxs)(e.li,{children:[(0,n.jsx)(e.strong,{children:"Files are read synchronously"})," on each call to ",(0,n.jsx)(e.code,{children:"render"}),", once per file."]}),`
 `]}),`

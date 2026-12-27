@@ -41,7 +41,7 @@ const errorHtmlRenderer: ErrorHtmlRenderer = createErrorHtmlRenderer({
 render(error: Error): string
 ```
 
-Returns the HTML of the error, to put [last in the body of a page](https://christophehurpeau.github.io/error-html/http-server.md#things-to-know).
+Returns the HTML of the error: a `<div>` to put [in a page](https://christophehurpeau.github.io/error-html/http-server.md).
 
 Call it as a method. Outside production it uses `this`, so a destructured `render` throws:
 
@@ -120,7 +120,6 @@ In a framework, call the same `renderErrorPage` from its error handler.
 
 - **Create the renderer once.** It keeps no state between two errors.
 - **Convert what is not an error.** Any value can be thrown. `render` throws on `null` and `undefined`, and shows the title "undefined" for a string.
-- **Put nothing after the result in the page.** The fragment does not close its first `<div>`, so the elements that follow it end up inside.
 - **Do not change the message of an error.** When it differs from the one in the stack, the frames are shown without their source code.
 - **Files are read synchronously** on each call to `render`, once per file.
 

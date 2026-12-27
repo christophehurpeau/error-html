@@ -5,12 +5,12 @@
 <title>HTTP server - error-html</title>
 <script>{;const saved = localStorage.getItem('rspress-theme-appearance');const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;const defaultTheme = 'auto';const theme = saved === 'light' || saved === 'dark' || saved === 'auto' ? saved : defaultTheme;const isDark = theme === 'auto' ? preferDark : theme === 'dark';document.documentElement.classList.toggle('dark', isDark);document.documentElement.classList.toggle('rp-dark', isDark);document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';}</script>
 <link href="/error-html/static/css/styles.58b89e605b.css" rel="stylesheet">
-<link rel="preload" href="/error-html/static/js/async/route-019ca03e9ec8.bc24c978b1.js" as="script">
+<link rel="preload" href="/error-html/static/js/async/route-019ca03e9ec8.999d0a5f61.js" as="script">
 <script defer src="/error-html/static/js/styles.8656202c4e.js"></script>
 <script defer src="/error-html/static/js/lib-react.33d97cdfea.js"></script>
 <script defer src="/error-html/static/js/lib-router.8ba1217ffb.js"></script>
 <script defer src="/error-html/static/js/3.b60d749834.js"></script>
-<script defer src="/error-html/static/js/index.7a5d3a4f4e.js"></script>
+<script defer src="/error-html/static/js/index.084eea99c6.js"></script>
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="generator" content="Rspress v2.2.1">
 <link rel="alternate" type="text/markdown" href="https://christophehurpeau.github.io/error-html/http-server.md">
@@ -63,7 +63,6 @@
 <ul>
 <li><strong>Create the renderer once.</strong> It keeps no state between two errors.</li>
 <li><strong>Convert what is not an error.</strong> Any value can be thrown. <code>render</code> throws on <code>null</code> and <code>undefined</code>, and shows the title &quot;undefined&quot; for a string.</li>
-<li><strong>Put nothing after the result in the page.</strong> The fragment does not close its first <code>&lt;div&gt;</code>, so the elements that follow it end up inside.</li>
 <li><strong>Do not change the message of an error.</strong> When it differs from the one in the stack, the frames are shown without their source code.</li>
 <li><strong>Files are read synchronously</strong> on each call to <code>render</code>, once per file.</li>
 </ul>
