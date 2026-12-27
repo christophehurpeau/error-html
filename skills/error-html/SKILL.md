@@ -3,6 +3,7 @@ name: error-html
 description: "Render a JavaScript error as an HTML error page with error-html: name, message, stack frames with their source code. Covers createErrorHtmlRenderer in a Node.js HTTP server and what must not reach the client in production. Load when writing the error handler or the development error page of a server, when showing a stack trace in the browser, or when the code imports error-html."
 sources:
   - src/index.ts
+  - src/parseThrown.ts
   - src/parseErrorStack.ts
 ---
 
@@ -17,8 +18,7 @@ const errorHtmlRenderer = createErrorHtmlRenderer({
   production: process.env.NODE_ENV !== "development",
 });
 
-export const sendError = (response: ServerResponse, thrown: unknown): void => {
-  const error = thrown instanceof Error ? thrown : new Error(String(thrown));
+export const sendError = (response: ServerResponse, error: unknown): void => {
   response.writeHead(500, { "content-type": "text/html; charset=utf-8" });
   response.end(
     `<!doctype html><html><body>${errorHtmlRenderer.render(error)}</body></html>`,
@@ -30,9 +30,8 @@ export const sendError = (response: ServerResponse, thrown: unknown): void => {
 
 - Server code only: it reads the source files from the disk.
 - When `error.message` is changed after the error is created, the frames are shown without their source code. Pass `cause` to a new error instead.
-- Convert thrown values that are not errors, as above: `render` throws on `null` and `undefined`.
+- Pass the caught value as it is: `render` accepts any value. Do not wrap a string or an object in a new `Error`.
 - `error.cause` and `AggregateError` `errors` are not rendered. Render them with their own call.
-- Call `errorHtmlRenderer.render(error)` as a method. `const { render } = errorHtmlRenderer` throws outside production.
 - Browsers block the default `file:` links of the frames. Set `fileProtocol: "vscode"` when the project uses VS Code.
 - The page needs inline styles and inline scripts. Do not send it with a Content-Security-Policy that blocks them.
 

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseStackTrace } from "errorstacks";
+import type { ThrownDetails } from "./parseThrown.ts";
 
 interface ParsedFile {
   fileName?: string;
@@ -65,10 +66,18 @@ const removeMessage = (stack: string, message: string): string | undefined => {
   return end === -1 ? undefined : stack.slice(end + message.length);
 };
 
-const parseErrorStack = (err: Error): ParsedFrame[] => {
+const parseErrorStack = ({
+  isError,
+  message,
+  stack,
+}: ThrownDetails): ParsedFrame[] => {
   const cache = new Map<string, ParsedFile | false>();
-  const stack = err.stack || "";
-  const frames = removeMessage(stack, err.message);
+  // The stack of an object that is not an error, such as a parsed JSON
+  // response, can name any file.
+  const frames =
+    isError && message !== undefined
+      ? removeMessage(stack, message)
+      : undefined;
 
   return parseStackTrace(frames ?? stack).map((frame): ParsedFrame => {
     const isNative = frame.type === "native";
