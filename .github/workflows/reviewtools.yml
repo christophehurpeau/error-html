@@ -37,7 +37,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Report the dependencies
-        run: pnpm exec reviewtools dependencies --project error-html
+        run: pnpm exec reviewtools dependencies --project error-html --audit
 
       - name: Build
         run: pnpm run build
