@@ -1,0 +1,62 @@
+> For AI agents: the complete documentation index is available at https://christophehurpeau.github.io/error-html/llms.txt, the full documentation bundle is available at https://christophehurpeau.github.io/error-html/llms-full.txt.
+
+# API reference
+
+`error-html` has one export, `createErrorHtmlRenderer`. The types of the options and of the renderer are not exported: use `Parameters` and `ReturnType` to name them.
+
+## `createErrorHtmlRenderer`
+
+```ts no-check
+createErrorHtmlRenderer(options?: RendererOptions): Renderer
+```
+
+```ts
+import { createErrorHtmlRenderer } from "error-html";
+
+type ErrorHtmlRenderer = ReturnType<typeof createErrorHtmlRenderer>;
+
+const errorHtmlRenderer: ErrorHtmlRenderer = createErrorHtmlRenderer({
+  appPath: process.cwd(),
+  production: false,
+});
+```
+
+### Options
+
+| Option | Type | Default | Description |
+| - | - | - | - |
+| `appPath` | `string` | none | Absolute path of the application. In the text of the frames, it is replaced with `APP`: `/srv/shop/src/cart.ts` becomes `APP/src/cart.ts`. |
+| `production` | `boolean` | `false` | Renders only the name and the message. See [Production](https://christophehurpeau.github.io/error-html/production.md). |
+| `fileProtocol` | `string` | `"file"` | Scheme of the links to the files, without `://`. The link is always `<fileProtocol>://<path>?<line>:<column>`. |
+
+## The renderer
+
+### `render`
+
+```ts no-check
+render(error: Error): string
+```
+
+Returns the HTML of the error, to put [last in the body of a page](https://christophehurpeau.github.io/error-html/http-server.md#things-to-know).
+
+Call it as a method. Outside production it uses `this`, so a destructured `render` throws:
+
+```ts
+import { createErrorHtmlRenderer } from "error-html";
+
+const errorHtmlRenderer = createErrorHtmlRenderer();
+
+const toHtml = (error: Error): string => errorHtmlRenderer.render(error);
+```
+
+### `renderStack`
+
+```ts no-check
+renderStack(error: Error): string
+```
+
+Returns only the frames and their code, without the title, the message and the Source Stack. Put it in a `<pre>`. It **ignores `production`**.
+
+### Internal methods
+
+`openLocalFile`, `replaceAppInFilePath`, `highlightLine`, `lines` and `line` are the steps of `renderStack`. They are on the renderer but not meant to be called: `lines` and `line` do not escape the text they receive.

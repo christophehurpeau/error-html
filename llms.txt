@@ -1,0 +1,9 @@
+# error-html
+
+> render error stack in html
+
+## Others
+
+- [API reference](https://christophehurpeau.github.io/error-html/api.md): createErrorHtmlRenderer, its options, and the methods of the renderer.
+- [HTTP server](https://christophehurpeau.github.io/error-html/http-server.md): Send the rendered error as the response of a Node.js HTTP server.
+- [Production](https://christophehurpeau.github.io/error-html/production.md): What the rendered error exposes, and what the production option hides.

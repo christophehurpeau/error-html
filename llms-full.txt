@@ -1,0 +1,253 @@
+---
+url: https://christophehurpeau.github.io/error-html/api.md
+---
+
+> For AI agents: the complete documentation index is available at https://christophehurpeau.github.io/error-html/llms.txt, the full documentation bundle is available at https://christophehurpeau.github.io/error-html/llms-full.txt.
+
+# API reference
+
+`error-html` has one export, `createErrorHtmlRenderer`. The types of the options and of the renderer are not exported: use `Parameters` and `ReturnType` to name them.
+
+## `createErrorHtmlRenderer`
+
+```ts no-check
+createErrorHtmlRenderer(options?: RendererOptions): Renderer
+```
+
+```ts
+import { createErrorHtmlRenderer } from "error-html";
+
+type ErrorHtmlRenderer = ReturnType<typeof createErrorHtmlRenderer>;
+
+const errorHtmlRenderer: ErrorHtmlRenderer = createErrorHtmlRenderer({
+  appPath: process.cwd(),
+  production: false,
+});
+```
+
+### Options
+
+| Option | Type | Default | Description |
+| - | - | - | - |
+| `appPath` | `string` | none | Absolute path of the application. In the text of the frames, it is replaced with `APP`: `/srv/shop/src/cart.ts` becomes `APP/src/cart.ts`. |
+| `production` | `boolean` | `false` | Renders only the name and the message. See [Production](https://christophehurpeau.github.io/error-html/production.md). |
+| `fileProtocol` | `string` | `"file"` | Scheme of the links to the files, without `://`. The link is always `<fileProtocol>://<path>?<line>:<column>`. |
+
+## The renderer
+
+### `render`
+
+```ts no-check
+render(error: Error): string
+```
+
+Returns the HTML of the error, to put [last in the body of a page](https://christophehurpeau.github.io/error-html/http-server.md#things-to-know).
+
+Call it as a method. Outside production it uses `this`, so a destructured `render` throws:
+
+```ts
+import { createErrorHtmlRenderer } from "error-html";
+
+const errorHtmlRenderer = createErrorHtmlRenderer();
+
+const toHtml = (error: Error): string => errorHtmlRenderer.render(error);
+```
+
+### `renderStack`
+
+```ts no-check
+renderStack(error: Error): string
+```
+
+Returns only the frames and their code, without the title, the message and the Source Stack. Put it in a `<pre>`. It **ignores `production`**.
+
+### Internal methods
+
+`openLocalFile`, `replaceAppInFilePath`, `highlightLine`, `lines` and `line` are the steps of `renderStack`. They are on the renderer but not meant to be called: `lines` and `line` do not escape the text they receive.
+
+
+
+---
+url: https://christophehurpeau.github.io/error-html/http-server.md
+---
+
+> For AI agents: the complete documentation index is available at https://christophehurpeau.github.io/error-html/llms.txt, the full documentation bundle is available at https://christophehurpeau.github.io/error-html/llms-full.txt.
+
+# HTTP server
+
+`render` returns an HTML fragment, not a document. Add the doctype and the charset, and send it with an error status:
+
+```ts
+import { createServer } from "node:http";
+import { createErrorHtmlRenderer } from "error-html";
+
+const errorHtmlRenderer = createErrorHtmlRenderer({
+  appPath: process.cwd(),
+  production: process.env.NODE_ENV !== "development",
+});
+
+const renderErrorPage = (thrown: unknown): string => {
+  const error = thrown instanceof Error ? thrown : new Error(String(thrown));
+  return `<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Error</title>
+  </head>
+  <body>${errorHtmlRenderer.render(error)}</body>
+</html>`;
+};
+
+const handleRequest = async (url: string): Promise<string> => {
+  throw new Error(`Nothing to show at ${url}`);
+};
+
+createServer(async (request, response) => {
+  try {
+    const body = await handleRequest(request.url ?? "/");
+    response.end(body);
+  } catch (error) {
+    console.error(error);
+    response.writeHead(500, { "content-type": "text/html; charset=utf-8" });
+    response.end(renderErrorPage(error));
+  }
+}).listen(3000);
+```
+
+In a framework, call the same `renderErrorPage` from its error handler.
+
+## Things to know
+
+- **Create the renderer once.** It keeps no state between two errors.
+- **Convert what is not an error.** Any value can be thrown. `render` throws on `null` and `undefined`, and shows the title "undefined" for a string.
+- **Put nothing after the result in the page.** The fragment does not close its first `<div>`, so the elements that follow it end up inside.
+- **Do not change the message of an error.** When it differs from the one in the stack, the frames are shown without their source code.
+- **Files are read synchronously** on each call to `render`, once per file.
+
+## Content Security Policy
+
+The result uses inline styles, a `<style>` element and inline `onclick` handlers. With a policy that blocks them, such as `default-src 'self'`, the page has no style, the code of every frame is visible and the frame numbers do nothing. In development, send the error page without the policy, or with `'unsafe-inline'` for the styles and the scripts.
+
+## Links to the files
+
+Each frame links to `file://<path>?<line>:<column>`. Browsers refuse to open a `file:` link from a page served over HTTP: copy the link address, or set [`fileProtocol`](https://christophehurpeau.github.io/error-html/api.md#options) to a scheme that an application on your computer handles.
+
+
+
+---
+url: https://christophehurpeau.github.io/error-html/index.md
+---
+
+> For AI agents: the complete documentation index is available at https://christophehurpeau.github.io/error-html/llms.txt, the full documentation bundle is available at https://christophehurpeau.github.io/error-html/llms-full.txt.
+
+# error-html
+
+Renders a JavaScript error as HTML, with the source code around each stack frame. It is meant for the error page of a Node.js server in development.
+
+![A TypeError with its message, the source code around the first stack frame, the list of frames, and the raw stack](/error-html/static/image/screenshot.12e42d006b.png)
+
+## Install
+
+```sh
+npm install error-html
+```
+
+The package is ESM only and runs in Node.js only: it reads the source files from the disk.
+
+## Example
+
+```ts
+import { createErrorHtmlRenderer } from "error-html";
+
+const errorHtmlRenderer = createErrorHtmlRenderer({
+  appPath: process.cwd(),
+});
+
+const html = errorHtmlRenderer.render(new Error("Something failed"));
+```
+
+> By default the result contains source code and file paths. Read [Production](https://christophehurpeau.github.io/error-html/production.md) before you deploy a server that uses it.
+
+## What is rendered
+
+- The name and the message of the error.
+- **Stack**: one line per frame, with a link to the file. When the file can be read, a click on the frame number shows or hides 4 lines of code on each side of the call, highlighted as JavaScript or TypeScript. The first frame is open.
+- **Source Stack**: `error.stack`, unchanged.
+
+Frames without a file on the disk (`node:` modules, native functions, `eval`) have no code. `error.cause` and the `errors` of an `AggregateError` are not rendered: render them separately if you need them.
+
+The code comes from the file named in the stack. For a compiled or bundled application, run `node --enable-source-maps` to see the original files instead of the output.
+
+## Next
+
+- [HTTP server](https://christophehurpeau.github.io/error-html/http-server.md): send the error page from a server.
+- [Production](https://christophehurpeau.github.io/error-html/production.md): what the result exposes, and how to hide it.
+- [API reference](https://christophehurpeau.github.io/error-html/api.md): the options and the renderer.
+
+## Related
+
+- [react-error-html](https://npmjs.org/package/react-error-html), a React component built on error-html 0.3.
+
+
+
+---
+url: https://christophehurpeau.github.io/error-html/production.md
+---
+
+> For AI agents: the complete documentation index is available at https://christophehurpeau.github.io/error-html/llms.txt, the full documentation bundle is available at https://christophehurpeau.github.io/error-html/llms-full.txt.
+
+# Production
+
+The default output is for the developer of the application. The `production` option is `false` unless you set it: `NODE_ENV` is not read.
+
+## What the result contains
+
+| | Default | `production: true` |
+| - | - | - |
+| Error name | yes | yes |
+| Error message | yes | yes |
+| Stack: function names, file paths, lines, dependencies | yes | no |
+| Source code around each frame, comments and secrets included | yes | no |
+
+`appPath` is for readability, it hides nothing: the links and the Source Stack keep the absolute paths.
+
+## Enable it everywhere except in development
+
+```ts
+import { createErrorHtmlRenderer } from "error-html";
+
+const errorHtmlRenderer = createErrorHtmlRenderer({
+  appPath: process.cwd(),
+  production: process.env.NODE_ENV !== "development",
+});
+```
+
+With this condition, a server where `NODE_ENV` is missing does not show its source code. `NODE_ENV === "production"` does the opposite.
+
+## The message is still shown
+
+With `production: true`, the name and the message are sent as they are. The message of an unexpected error can contain a query, a host name or the data of a user. For these errors, log the error and send a fixed text:
+
+```ts
+import { createErrorHtmlRenderer } from "error-html";
+
+class PublicError extends Error {
+  override name = "PublicError";
+}
+
+const errorHtmlRenderer = createErrorHtmlRenderer({ production: true });
+
+export const renderPublicError = (error: unknown): string => {
+  if (error instanceof PublicError) return errorHtmlRenderer.render(error);
+  console.error(error);
+  return "<h1>Internal Server Error</h1>";
+};
+```
+
+## Escaping
+
+The name, the message, the stack and the source code are escaped, from version 0.6.1. **Update older versions**: text sent by a client and repeated in the message of an error could add markup to the page, or show a file of the server.
+
+The default output still shows your source code. Do not serve it to anyone but the developer: not on a public staging server, for example.
+
+
