@@ -286,4 +286,8 @@ test("appPath matches the paths of file URLs that need encoding", () => {
   assert.match(result, />APP\/src\/café\.js:1:2</);
   // the link stays a valid URL
   assert.match(result, /href="file:\/\/\/srv\/my%20app\/src\/caf%C3%A9\.js/);
+
+  // not the URL of a local file: shown as it is
+  error.stack = "Error: boom\n    at run (file://host/a%20b.js:1:2)";
+  assert.match(renderer.renderStack(error), /host\/a%20b\.js:1:2/);
 });
