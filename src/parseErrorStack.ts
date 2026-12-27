@@ -61,7 +61,9 @@ const readFile = (
  * changed after the error was created
  */
 const removeMessage = (stack: string, message: string): string | undefined => {
-  if (!message) return stack;
+  // "Error: message" on the first line: the error had one when it was created
+  const hadMessage = stack.split("\n", 1)[0]!.includes(":");
+  if (!message) return hadMessage ? undefined : stack;
   const end = `${stack}\n`.indexOf(`${message}\n`);
   return end === -1 ? undefined : stack.slice(end + message.length);
 };

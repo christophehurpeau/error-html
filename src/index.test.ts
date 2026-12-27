@@ -291,3 +291,27 @@ test("appPath matches the paths of file URLs that need encoding", () => {
   error.stack = "Error: boom\n    at run (file://host/a%20b.js:1:2)";
   assert.match(renderer.renderStack(error), /host\/a%20b\.js:1:2/);
 });
+
+test("a message removed after the creation does not show a file", () => {
+  const renderer = createErrorHtmlRenderer();
+  const tempFilePath = "/tmp/error-html-test-removed.txt";
+  const secret = "secret".repeat(2);
+  writeFileSync(tempFilePath, `${secret}\n`);
+
+  try {
+    for (const message of [
+      `not found at ${tempFilePath}:1:1`,
+      `\n    at x (${tempFilePath}:1:1)`,
+    ]) {
+      const error = new Error(message);
+      error.message = "";
+      assert.ok(!renderer.render(error).includes(secret), message);
+    }
+  } finally {
+    unlinkSync(tempFilePath);
+  }
+
+  // an error created without a message keeps its source code
+  // oxlint-disable-next-line unicorn/error-message
+  assert.match(renderer.render(new Error()), /File content :/);
+});
