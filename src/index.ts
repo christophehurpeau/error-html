@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { inspect } from "node:util";
 import { htmlEscape } from "escape-goat";
 import hljs from "highlight.js/lib/core";
@@ -107,6 +108,19 @@ function languageFromFileName(fileName: string | undefined): string {
     : "javascript";
 }
 
+/** the path of a `file://` URL is percent-encoded, unlike `appPath` */
+function toDisplayedPath(
+  frameFileName: string | undefined,
+  filePath: string,
+): string {
+  if (!frameFileName?.startsWith("file://")) return filePath;
+  try {
+    return fileURLToPath(frameFileName);
+  } catch {
+    return filePath;
+  }
+}
+
 function renderFrame(
   frame: StackFrame,
   index: number,
@@ -134,7 +148,9 @@ function renderFrame(
       );
     }
 
-    str += htmlEscape(renderer.replaceAppInFilePath(fileName));
+    str += htmlEscape(
+      renderer.replaceAppInFilePath(toDisplayedPath(frame.fileName, fileName)),
+    );
 
     const locationParts: string[] = [];
     if (frame.lineNumber !== null && frame.lineNumber !== undefined) {
