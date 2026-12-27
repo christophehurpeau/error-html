@@ -205,3 +205,73 @@ test("a message that looks like a frame does not show a file", () => {
     unlinkSync(tempFilePath);
   }
 });
+
+const getTitleAndMessage = (html: string): (string | undefined)[] => [
+  /<h1[^>]*>([^<]*)<\/h1>/.exec(html)?.[1],
+  /<\/h1>\n<pre[^>]*>([^<]*)<\/pre>/.exec(html)?.[1],
+];
+
+test("render accepts any thrown value", () => {
+  const circular: Record<string, unknown> = { code: 42n };
+  circular.self = circular;
+
+  for (const [thrown, name, message] of [
+    [undefined, "Error", "undefined"],
+    [null, "Error", "null"],
+    ["<b>boom</b>", "Error", "&lt;b&gt;boom&lt;/b&gt;"],
+    [42n, "Error", "42"],
+    [Symbol("boom"), "Error", "Symbol(boom)"],
+    [{ code: 42 }, "Error", "{ code: 42 }"],
+    [Object.create(null), "Error", "[Object: null prototype] {}"],
+    [circular, "Error", "&lt;ref *1&gt; { code: 42n, self: [Circular *1] }"],
+    [{ message: "boom" }, "Error", "boom"],
+    [{ name: "ApiError", message: "boom" }, "ApiError", "boom"],
+    [Object.assign(new Error("boom"), { name: undefined }), "Error", "boom"],
+    [Object.assign(new Error("boom"), { stack: undefined }), "Error", "boom"],
+  ] as const) {
+    const renderer = createErrorHtmlRenderer();
+    const result = renderer.render(thrown);
+    assert.deepEqual(getTitleAndMessage(result), [name, message]);
+    assert.doesNotThrow(() => renderer.renderStack(thrown));
+  }
+});
+
+test("render does not show the properties of an object in production", () => {
+  const renderer = createErrorHtmlRenderer({ production: true });
+
+  assert.deepEqual(getTitleAndMessage(renderer.render({ token: "abc" })), [
+    "Error",
+    undefined,
+  ]);
+  assert.deepEqual(getTitleAndMessage(renderer.render("boom")), [
+    "Error",
+    "boom",
+  ]);
+});
+
+test("the stack of an object that is not an error does not show a file", () => {
+  const renderer = createErrorHtmlRenderer();
+  const stack = `Error: boom\n    at test (${import.meta.filename}:1:1)`;
+
+  for (const thrown of [
+    { stack },
+    { message: "boom", stack },
+    // the frames cannot be told apart from the message
+    Object.assign(new Error("boom"), { message: { boom: true }, stack }),
+  ]) {
+    const result = renderer.renderStack(thrown);
+    assert.match(result, /#0 .*index\.test\.ts:1:1/);
+    assert.doesNotMatch(result, /File content :/);
+  }
+  assert.match(
+    renderer.renderStack(Object.assign(new Error("boom"), { stack })),
+    /File content :/,
+  );
+});
+
+test("render and renderStack do not depend on this", () => {
+  const { render, renderStack } = createErrorHtmlRenderer();
+
+  assert.match(render(new Error("boom")), /File content :/);
+  assert.match(renderStack(new Error("boom")), /File content :/);
+});

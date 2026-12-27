@@ -1,8 +1,10 @@
+import { inspect } from "node:util";
 import { htmlEscape } from "escape-goat";
 import hljs from "highlight.js/lib/core";
 import javascript from "highlight.js/lib/languages/javascript";
 import typescript from "highlight.js/lib/languages/typescript";
 import parseErrorStack from "./parseErrorStack.ts";
+import { parseThrown } from "./parseThrown.ts";
 
 hljs.registerLanguage("javascript", javascript);
 hljs.registerLanguage("typescript", typescript);
@@ -12,12 +14,6 @@ interface RendererOptions {
   appPath?: string;
   production?: boolean;
 }
-
-type ErrorLike = Error & {
-  name?: string;
-  message?: string;
-  stack?: string;
-};
 
 interface StackFrame {
   fileName?: string;
@@ -40,8 +36,8 @@ interface Renderer {
     columnNumber: number | null | undefined,
   ) => string;
   replaceAppInFilePath: (filePath: string | undefined) => string;
-  render: (error: ErrorLike) => string;
-  renderStack: (error: ErrorLike) => string;
+  render: (thrown: unknown) => string;
+  renderStack: (thrown: unknown) => string;
   highlightLine: (
     contents: string,
     lineNumber: number | null | undefined,
@@ -204,7 +200,7 @@ export function createErrorHtmlRenderer(
   const filePrefix = `${fileProtocol}://${isVscode ? "file" : ""}`;
   const positionSeparator = isVscode ? ":" : "?";
 
-  return {
+  const renderer: Renderer = {
     /**
      * @ignore
      */
@@ -241,23 +237,30 @@ export function createErrorHtmlRenderer(
     },
 
     /**
-     * @param {Error} error
+     * @param thrown an error, or any other value caught
      */
-    render(error: ErrorLike) {
+    render(thrown: unknown) {
+      const error = parseThrown(thrown);
+      // the properties of an object are for the developer only
+      const message =
+        error.message === undefined && !options.production
+          ? inspect(thrown)
+          : error.message;
+
       let str = '<div style="text-align: left">';
-      str += `<h1 style="background:#FFF;color:#E07308;border:0;font-size:4em;margin:16px 0 8px;padding:4px 2px;">${htmlEscape(toText(error.name))}</h1>\n`;
-      if (error.message) {
+      str += `<h1 style="background:#FFF;color:#E07308;border:0;font-size:4em;margin:16px 0 8px;padding:4px 2px;">${htmlEscape(error.name)}</h1>\n`;
+      if (message) {
         str +=
           '<pre style="background:#FFF;color:#222;border:0;font-size:1em;margin:5px 0 0;padding: 0 4px;white-space:pre-wrap;word-wrap:break-word">';
-        str += htmlEscape(error.message);
+        str += htmlEscape(message);
         str += "</pre>";
       }
 
-      if (!options.production) {
+      if (!options.production && error.stack) {
         str +=
           '<h5 style="background:#FFDDAA;color:#333;border:1px solid #E07308;margin:16px 0 8px;padding:4px 2px;">Stack:</h5>\n';
-        str += `<pre style="background:#FFF;color:#222;border:0;margin:0;padding:0 4px">${this.renderStack(
-          error,
+        str += `<pre style="background:#FFF;color:#222;border:0;margin:0;padding:0 4px">${renderer.renderStack(
+          thrown,
         )}</pre>`;
         str +=
           "<small><em>Click on the line number to display/hide the content file !</em></small>";
@@ -265,7 +268,7 @@ export function createErrorHtmlRenderer(
         str +=
           '<h5 style="background:#FFDDAA;color:#333;border:1px solid #E07308;margin:16px 0 8px;padding:4px 2px;">Source Stack:</h5>\n';
         str += `<pre style="background:#FFF;color:#222;border:0;margin:0;padding:0 4px">${htmlEscape(
-          error.stack || "",
+          error.stack,
         )}</pre>`;
       }
 
@@ -276,10 +279,10 @@ export function createErrorHtmlRenderer(
     /**
      * @ignore
      */
-    renderStack(error: ErrorLike) {
+    renderStack(thrown: unknown) {
       if (options.production) return "";
 
-      const frames = parseErrorStack(error) as StackFrame[];
+      const frames = parseErrorStack(parseThrown(thrown)) as StackFrame[];
 
       let str = `<style>.hljs-string{ color: #E68A00; }
 .hljs-subst{ color: #EEEEFF; }
@@ -298,7 +301,7 @@ export function createErrorHtmlRenderer(
 .hljs-attr, .hljs-attribute, .hljs-params, .hljs-variable, .hljs-property{ color: #EBEBEB; }
 </style>`;
       frames.forEach((frame, index) => {
-        str += renderFrame(frame, index, this);
+        str += renderFrame(frame, index, renderer);
       });
 
       return str;
@@ -345,16 +348,20 @@ export function createErrorHtmlRenderer(
               // $withLineNumbers = '%'.strlen((string)($ok ? $line+$minmax : $minmax+1)).'d';
           } */
 
-      let content = this.lines(withLineNumbers, ok ? firstLine + 1 : 1, start);
+      let content = renderer.lines(
+        withLineNumbers,
+        ok ? firstLine + 1 : 1,
+        start,
+      );
       if (ok) {
         const attributes = { style };
-        content += this.line(
+        content += renderer.line(
           withLineNumbers,
           lineNumber,
           attributes,
           lineContent,
         );
-        content += this.lines(withLineNumbers, lineNumber + 1, end);
+        content += renderer.lines(withLineNumbers, lineNumber + 1, end);
       }
 
       const preAttrs = {
@@ -375,7 +382,12 @@ export function createErrorHtmlRenderer(
     lines(withLineNumbers: boolean, startNumber: number, _lines: string[]) {
       let content = "";
       _lines.forEach((line, index) => {
-        content += this.line(withLineNumbers, startNumber + index, {}, line);
+        content += renderer.line(
+          withLineNumbers,
+          startNumber + index,
+          {},
+          line,
+        );
       });
       return content;
     },
@@ -413,4 +425,6 @@ export function createErrorHtmlRenderer(
       });
     },
   };
+
+  return renderer;
 }

@@ -3,6 +3,7 @@ title: error-html
 description: What error-html renders, how to install it, and a first example.
 sources:
   - src/index.ts
+  - src/parseThrown.ts
   - src/parseErrorStack.ts
 ---
 

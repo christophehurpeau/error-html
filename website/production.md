@@ -3,6 +3,7 @@ title: Production
 description: What the rendered error exposes, and what the production option hides.
 sources:
   - src/index.ts
+  - src/parseThrown.ts
   - src/parseErrorStack.ts
 ---
 
