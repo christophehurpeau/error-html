@@ -60,7 +60,7 @@ const toHtml = (error: Error): string => errorHtmlRenderer.render(error);
 renderStack(error: Error): string
 ```
 
-Returns only the frames and their code, without the title, the message and the Source Stack. Put it in a `<pre>`. It **ignores `production`**.
+Returns only the frames and their code, without the title, the message and the Source Stack. Put it in a `<pre>`. With `production: true`, it returns an empty string.
 
 ### Internal methods
 

@@ -138,6 +138,12 @@ test("render omits stack sections in production mode", () => {
   assert.doesNotMatch(result, /Source Stack:/);
 });
 
+test("renderStack returns nothing in production mode", () => {
+  const renderer = createErrorHtmlRenderer({ production: true });
+
+  assert.equal(renderer.renderStack(new Error("boom")), "");
+});
+
 test("render escapes the name, the function names and the paths", () => {
   const error = new Error("boom");
   error.name = "<img src=name>";
