@@ -28,11 +28,11 @@ const errorHtmlRenderer: ErrorHtmlRenderer = createErrorHtmlRenderer({
 
 ### Options
 
-| Option         | Type      | Default  | Description                                                                                                                                |
-| -------------- | --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `appPath`      | `string`  | none     | Absolute path of the application. In the text of the frames, it is replaced with `APP`: `/srv/shop/src/cart.ts` becomes `APP/src/cart.ts`. |
-| `production`   | `boolean` | `false`  | Renders only the name and the message. See [Production](./production.md).                                                                  |
-| `fileProtocol` | `string`  | `"file"` | Scheme of the links to the files, without `://`. The link is always `<fileProtocol>://<path>?<line>:<column>`.                             |
+| Option         | Type      | Default  | Description                                                                                                                                                                                                                                       |
+| -------------- | --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `appPath`      | `string`  | none     | Absolute path of the application. In the text of the frames, it is replaced with `APP`: `/srv/shop/src/cart.ts` becomes `APP/src/cart.ts`.                                                                                                        |
+| `production`   | `boolean` | `false`  | Renders only the name and the message. See [Production](./production.md).                                                                                                                                                                         |
+| `fileProtocol` | `string`  | `"file"` | Scheme of the links to the files, without `://`. `"vscode"` and `"vscode-insiders"` open the file at the line in VS Code, with `vscode://file/<path>:<line>:<column>`. For another scheme, the link is `<fileProtocol>://<path>?<line>:<column>`. |
 
 ## The renderer
 

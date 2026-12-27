@@ -197,6 +197,12 @@ export function createErrorHtmlRenderer(
   const appPath = options.appPath
     ? options.appPath.replace(/[/\\]+$/, "")
     : undefined;
+  // vscode://file/<path>:<line>:<column>
+  // https://code.visualstudio.com/docs/configure/command-line#_opening-vs-code-with-urls
+  const isVscode =
+    fileProtocol === "vscode" || fileProtocol === "vscode-insiders";
+  const filePrefix = `${fileProtocol}://${isVscode ? "file" : ""}`;
+  const positionSeparator = isVscode ? ":" : "?";
 
   return {
     /**
@@ -208,11 +214,11 @@ export function createErrorHtmlRenderer(
       columnNumber: number | null | undefined,
     ) {
       return (
-        `<a download href="${htmlEscape(`${fileProtocol}://${filePath}`)}` +
+        `<a download href="${htmlEscape(`${filePrefix}${filePath}`)}` +
         `${
           !lineNumber
             ? ""
-            : `?${lineNumber}${!columnNumber ? "" : `:${columnNumber}`}`
+            : `${positionSeparator}${lineNumber}${!columnNumber ? "" : `:${columnNumber}`}`
         }">`
       );
     },

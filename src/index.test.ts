@@ -118,12 +118,29 @@ test("replaceAppInFilePath leaves paths outside the app root unchanged", () => {
 });
 
 test("openLocalFile uses the custom file protocol", () => {
-  const renderer = createErrorHtmlRenderer({ fileProtocol: "vscode" });
+  const renderer = createErrorHtmlRenderer({ fileProtocol: "custom" });
 
   assert.match(
     renderer.openLocalFile("/tmp/example.js", 1, 2),
-    /href="vscode:\/\/\/tmp\/example\.js\?1:2"/,
+    /href="custom:\/\/\/tmp\/example\.js\?1:2"/,
   );
+});
+
+test("openLocalFile links to the position in VS Code", () => {
+  for (const fileProtocol of ["vscode", "vscode-insiders"]) {
+    const { openLocalFile } = createErrorHtmlRenderer({ fileProtocol });
+
+    for (const [line, column, position] of [
+      [1, 2, ":1:2"],
+      [1, null, ":1"],
+      [null, null, ""],
+    ] as const) {
+      assert.equal(
+        openLocalFile("/tmp/example.js", line, column),
+        `<a download href="${fileProtocol}://file/tmp/example.js${position}">`,
+      );
+    }
+  }
 });
 
 test("render omits stack sections in production mode", () => {
