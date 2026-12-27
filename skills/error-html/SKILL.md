@@ -29,7 +29,6 @@ export const sendError = (response: ServerResponse, thrown: unknown): void => {
 ## Rules
 
 - Server code only: it reads the source files from the disk.
-- `render` returns a fragment that does not close its first `<div>`. Put it last in the `<body>`.
 - When `error.message` is changed after the error is created, the frames are shown without their source code. Pass `cause` to a new error instead.
 - Convert thrown values that are not errors, as above: `render` throws on `null` and `undefined`.
 - `error.cause` and `AggregateError` `errors` are not rendered. Render them with their own call.

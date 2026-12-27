@@ -270,6 +270,7 @@ export function createErrorHtmlRenderer(
         )}</pre>`;
       }
 
+      str += "</div>";
       return str;
     },
 

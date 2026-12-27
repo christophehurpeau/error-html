@@ -35,6 +35,19 @@ test("render includes the error header and stack section", () => {
   assert.match(result, /Source Stack:/);
 });
 
+test("render closes every div it opens", () => {
+  for (const production of [false, true]) {
+    const result = createErrorHtmlRenderer({ production }).render(
+      new Error("boom"),
+    );
+    assert.equal(
+      result.match(/<div[\s>]/g)?.length,
+      result.match(/<\/div>/g)?.length,
+    );
+    assert.match(result, /<\/div>$/);
+  }
+});
+
 test("renderStack keeps local file links for stack frames", () => {
   const renderer = createErrorHtmlRenderer();
   const tempFilePath = "/tmp/error-html-test-example.js";
