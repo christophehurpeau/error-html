@@ -13,9 +13,7 @@ const errorHtmlRenderer = createErrorHtmlRenderer({
   production: process.env.NODE_ENV !== "development",
 });
 
-const renderErrorPage = (thrown: unknown): string => {
-  const error = thrown instanceof Error ? thrown : new Error(String(thrown));
-  return `<!doctype html>
+const renderErrorPage = (error: unknown): string => `<!doctype html>
 <html>
   <head>
     <meta charset="utf-8" />
@@ -23,7 +21,6 @@ const renderErrorPage = (thrown: unknown): string => {
   </head>
   <body>${errorHtmlRenderer.render(error)}</body>
 </html>`;
-};
 
 const handleRequest = async (url: string): Promise<string> => {
   throw new Error(`Nothing to show at ${url}`);
@@ -46,7 +43,7 @@ In a framework, call the same `renderErrorPage` from its error handler.
 ## Things to know
 
 - **Create the renderer once.** It keeps no state between two errors.
-- **Convert what is not an error.** Any value can be thrown. `render` throws on `null` and `undefined`, and shows the title "undefined" for a string.
+- **Pass what you caught.** `render` accepts [any thrown value](https://christophehurpeau.github.io/error-html/api.md#render), also one that is not an error.
 - **Do not change the message of an error.** When it differs from the one in the stack, the frames are shown without their source code.
 - **Files are read synchronously** on each call to `render`, once per file.
 

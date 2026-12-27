@@ -5,12 +5,12 @@
 <title>HTTP server - error-html</title>
 <script>{;const saved = localStorage.getItem('rspress-theme-appearance');const preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;const defaultTheme = 'auto';const theme = saved === 'light' || saved === 'dark' || saved === 'auto' ? saved : defaultTheme;const isDark = theme === 'auto' ? preferDark : theme === 'dark';document.documentElement.classList.toggle('dark', isDark);document.documentElement.classList.toggle('rp-dark', isDark);document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';}</script>
 <link href="/error-html/static/css/styles.58b89e605b.css" rel="stylesheet">
-<link rel="preload" href="/error-html/static/js/async/route-019ca03e9ec8.68057ebe1b.js" as="script">
+<link rel="preload" href="/error-html/static/js/async/route-019ca03e9ec8.981d1d25f2.js" as="script">
 <script defer src="/error-html/static/js/styles.8656202c4e.js"></script>
 <script defer src="/error-html/static/js/lib-react.33d97cdfea.js"></script>
 <script defer src="/error-html/static/js/lib-router.8ba1217ffb.js"></script>
 <script defer src="/error-html/static/js/3.b60d749834.js"></script>
-<script defer src="/error-html/static/js/index.16e5045c4a.js"></script>
+<script defer src="/error-html/static/js/index.870ed84da5.js"></script>
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="generator" content="Rspress v2.2.1">
 <link rel="alternate" type="text/markdown" href="https://christophehurpeau.github.io/error-html/http-server.md">
@@ -32,9 +32,7 @@
 <span class="line"><span style="color:var(--shiki-foreground)">  production</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)"> process</span><span style="color:var(--shiki-foreground)">.</span><span style="color:var(--shiki-token-constant)">env</span><span style="color:var(--shiki-foreground)">.</span><span style="color:var(--shiki-token-constant)">NODE_ENV</span><span style="color:var(--shiki-token-keyword)"> !==</span><span style="color:var(--shiki-token-string-expression)"> &quot;development&quot;</span><span style="color:var(--shiki-token-punctuation)">,</span></span>
 <span class="line"><span style="color:var(--shiki-foreground)">});</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:var(--shiki-token-keyword)">const</span><span style="color:var(--shiki-token-function)"> renderErrorPage</span><span style="color:var(--shiki-token-keyword)"> =</span><span style="color:var(--shiki-foreground)"> (thrown</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)"> unknown</span><span style="color:var(--shiki-foreground)">)</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)"> string</span><span style="color:var(--shiki-token-keyword)"> =&gt;</span><span style="color:var(--shiki-foreground)"> {</span></span>
-<span class="line"><span style="color:var(--shiki-token-keyword)">  const</span><span style="color:var(--shiki-token-constant)"> error</span><span style="color:var(--shiki-token-keyword)"> =</span><span style="color:var(--shiki-foreground)"> thrown </span><span style="color:var(--shiki-token-keyword)">instanceof</span><span style="color:var(--shiki-token-function)"> Error</span><span style="color:var(--shiki-token-keyword)"> ?</span><span style="color:var(--shiki-foreground)"> thrown </span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-keyword)"> new</span><span style="color:var(--shiki-token-function)"> Error</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-function)">String</span><span style="color:var(--shiki-foreground)">(thrown));</span></span>
-<span class="line"><span style="color:var(--shiki-token-keyword)">  return</span><span style="color:var(--shiki-token-string-expression)"> `&lt;!doctype html&gt;</span></span>
+<span class="line"><span style="color:var(--shiki-token-keyword)">const</span><span style="color:var(--shiki-token-function)"> renderErrorPage</span><span style="color:var(--shiki-token-keyword)"> =</span><span style="color:var(--shiki-foreground)"> (error</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)"> unknown</span><span style="color:var(--shiki-foreground)">)</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)"> string</span><span style="color:var(--shiki-token-keyword)"> =&gt;</span><span style="color:var(--shiki-token-string-expression)"> `&lt;!doctype html&gt;</span></span>
 <span class="line"><span style="color:var(--shiki-token-string-expression)">&lt;html&gt;</span></span>
 <span class="line"><span style="color:var(--shiki-token-string-expression)">  &lt;head&gt;</span></span>
 <span class="line"><span style="color:var(--shiki-token-string-expression)">    &lt;meta charset=&quot;utf-8&quot; /&gt;</span></span>
@@ -42,7 +40,6 @@
 <span class="line"><span style="color:var(--shiki-token-string-expression)">  &lt;/head&gt;</span></span>
 <span class="line"><span style="color:var(--shiki-token-string-expression)">  &lt;body&gt;</span><span style="color:var(--shiki-token-keyword)">${</span><span style="color:var(--shiki-token-constant)">errorHtmlRenderer</span><span style="color:var(--shiki-token-function)">.render</span><span style="color:var(--shiki-foreground)">(error)</span><span style="color:var(--shiki-token-keyword)">}</span><span style="color:var(--shiki-token-string-expression)">&lt;/body&gt;</span></span>
 <span class="line"><span style="color:var(--shiki-token-string-expression)">&lt;/html&gt;`</span><span style="color:var(--shiki-foreground)">;</span></span>
-<span class="line"><span style="color:var(--shiki-foreground)">};</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">const</span><span style="color:var(--shiki-token-function)"> handleRequest</span><span style="color:var(--shiki-token-keyword)"> =</span><span style="color:var(--shiki-token-keyword)"> async</span><span style="color:var(--shiki-foreground)"> (url</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-constant)"> string</span><span style="color:var(--shiki-foreground)">)</span><span style="color:var(--shiki-token-keyword)">:</span><span style="color:var(--shiki-token-function)"> Promise</span><span style="color:var(--shiki-foreground)">&lt;</span><span style="color:var(--shiki-token-constant)">string</span><span style="color:var(--shiki-foreground)">&gt; </span><span style="color:var(--shiki-token-keyword)">=&gt;</span><span style="color:var(--shiki-foreground)"> {</span></span>
 <span class="line"><span style="color:var(--shiki-token-keyword)">  throw</span><span style="color:var(--shiki-token-keyword)"> new</span><span style="color:var(--shiki-token-function)"> Error</span><span style="color:var(--shiki-foreground)">(</span><span style="color:var(--shiki-token-string-expression)">`Nothing to show at </span><span style="color:var(--shiki-token-keyword)">${</span><span style="color:var(--shiki-foreground)">url</span><span style="color:var(--shiki-token-keyword)">}</span><span style="color:var(--shiki-token-string-expression)">`</span><span style="color:var(--shiki-foreground)">);</span></span>
@@ -62,7 +59,7 @@
 <h2 class="rp-toc-include" id="things-to-know"><a href="#things-to-know" class="rp-header-anchor rp-link" aria-hidden="true" tabindex="-1">#</a>Things to know</h2>
 <ul>
 <li><strong>Create the renderer once.</strong> It keeps no state between two errors.</li>
-<li><strong>Convert what is not an error.</strong> Any value can be thrown. <code>render</code> throws on <code>null</code> and <code>undefined</code>, and shows the title &quot;undefined&quot; for a string.</li>
+<li><strong>Pass what you caught.</strong> <code>render</code> accepts <a href="/error-html/api#render" class="rp-link">any thrown value</a>, also one that is not an error.</li>
 <li><strong>Do not change the message of an error.</strong> When it differs from the one in the stack, the frames are shown without their source code.</li>
 <li><strong>Files are read synchronously</strong> on each call to <code>render</code>, once per file.</li>
 </ul>

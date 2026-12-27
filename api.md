@@ -34,25 +34,22 @@ const errorHtmlRenderer: ErrorHtmlRenderer = createErrorHtmlRenderer({
 ### `render`
 
 ```ts no-check
-render(error: Error): string
+render(thrown: unknown): string
 ```
 
 Returns the HTML of the error: a `<div>` to put [in a page](https://christophehurpeau.github.io/error-html/http-server.md).
 
-Call it as a method. Outside production it uses `this`, so a destructured `render` throws:
+Any value can be thrown, so `render` accepts any value:
 
-```ts
-import { createErrorHtmlRenderer } from "error-html";
-
-const errorHtmlRenderer = createErrorHtmlRenderer();
-
-const toHtml = (error: Error): string => errorHtmlRenderer.render(error);
-```
+- A missing name is shown as `Error`.
+- A string, a number, `null` or `undefined` is shown as the message.
+- An object without a message is shown with its properties, as `util.inspect` prints them. With `production: true`, they are not shown.
+- An object that is not an error but has a `stack`, such as a parsed JSON response, is shown with its frames and without source code: its stack can name any file.
 
 ### `renderStack`
 
 ```ts no-check
-renderStack(error: Error): string
+renderStack(thrown: unknown): string
 ```
 
 Returns only the frames and their code, without the title, the message and the Source Stack. Put it in a `<pre>`. With `production: true`, it returns an empty string.
