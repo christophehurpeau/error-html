@@ -1,4 +1,3 @@
-import path from "node:path";
 import { htmlEscape } from "escape-goat";
 import hljs from "highlight.js/lib/core";
 import javascript from "highlight.js/lib/languages/javascript";
@@ -195,6 +194,9 @@ export function createErrorHtmlRenderer(
   options: RendererOptions = {},
 ): Renderer {
   const fileProtocol = options.fileProtocol || "file";
+  const appPath = options.appPath
+    ? options.appPath.replace(/[/\\]+$/, "")
+    : undefined;
 
   return {
     /**
@@ -221,21 +223,12 @@ export function createErrorHtmlRenderer(
     replaceAppInFilePath(filePath: string | undefined) {
       if (!filePath) return "unknown";
 
-      if (options.appPath) {
-        if (filePath.startsWith(options.appPath)) {
-          filePath = `APP/${filePath.slice(options.appPath.length).replace(/^\//, "")}`;
-        } else {
-          const relativeToAppPath = path.relative(
-            options.appPath || "",
-            filePath,
-          );
-          if (filePath.startsWith(relativeToAppPath)) {
-            const relativeFilePath = `APP/${filePath.slice(relativeToAppPath.length).replace(/^\//, "")}`;
-            if (relativeFilePath.length < filePath.length) {
-              filePath = relativeFilePath;
-            }
-          }
-        }
+      if (
+        appPath !== undefined &&
+        filePath.startsWith(appPath) &&
+        /^(?:[/\\]|$)/.test(filePath.slice(appPath.length))
+      ) {
+        return `APP/${filePath.slice(appPath.length + 1)}`;
       }
 
       return filePath;
