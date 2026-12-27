@@ -56,4 +56,15 @@ The result uses inline styles, a `<style>` element and inline `onclick` handlers
 
 ## Links to the files
 
-Each frame links to `file://<path>?<line>:<column>`. Browsers refuse to open a `file:` link from a page served over HTTP: copy the link address, or set [`fileProtocol`](https://christophehurpeau.github.io/error-html/api.md#options) to a scheme that an application on your computer handles.
+Each frame links to `file://<path>?<line>:<column>`. Browsers refuse to open a `file:` link from a page served over HTTP. Set [`fileProtocol`](https://christophehurpeau.github.io/error-html/api.md#options) to open the file in your editor instead:
+
+```ts
+import { createErrorHtmlRenderer } from "error-html";
+
+const errorHtmlRenderer = createErrorHtmlRenderer({
+  appPath: process.cwd(),
+  fileProtocol: "vscode",
+});
+```
+
+The links open files of the computer where the browser runs: the server must run there too.
