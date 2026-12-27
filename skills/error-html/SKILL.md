@@ -58,7 +58,3 @@ createErrorHtmlRenderer({
 ### HIGH: sending the message of an unexpected error
 
 `production: true` still renders `error.message`, which can contain a query, a host name or personal data. In production, render only the errors written for the user, and answer the others with a fixed text after logging them.
-
-### HIGH: `renderStack` in production
-
-`renderStack` ignores `production` and always returns source code. Use `render`.

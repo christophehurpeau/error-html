@@ -277,6 +277,8 @@ export function createErrorHtmlRenderer(
      * @ignore
      */
     renderStack(error: ErrorLike) {
+      if (options.production) return "";
+
       const frames = parseErrorStack(error) as StackFrame[];
 
       let str = `<style>.hljs-string{ color: #E68A00; }
