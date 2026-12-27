@@ -75,6 +75,30 @@ test("replaceAppInFilePath rewrites paths under the app root", () => {
   );
 });
 
+test("replaceAppInFilePath only matches whole directories", () => {
+  for (const appPath of ["/app", "/app/"]) {
+    const renderer = createErrorHtmlRenderer({ appPath });
+
+    assert.equal(renderer.replaceAppInFilePath("/app/x.js"), "APP/x.js");
+    assert.equal(
+      renderer.replaceAppInFilePath("/app-other/x.js"),
+      "/app-other/x.js",
+    );
+  }
+});
+
+test("renderStack keeps the name of node modules when appPath is the cwd", () => {
+  const renderer = createErrorHtmlRenderer({ appPath: process.cwd() });
+  const error = new Error("boom");
+  error.stack =
+    "Error: boom\n    at runNextTicks (node:internal/process/task_queues:65:5)";
+
+  assert.match(
+    renderer.renderStack(error),
+    /#0 node:internal\/process\/task_queues:65:5 runNextTicks/,
+  );
+});
+
 test("replaceAppInFilePath leaves relative paths unchanged", () => {
   const renderer = createErrorHtmlRenderer({ appPath: "/Users/me/project" });
 
