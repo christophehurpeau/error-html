@@ -51,10 +51,26 @@ const readFile = (
   }
 };
 
+/**
+ * The stack starts with the message, which can hold text sent by a client. A
+ * part of it that looks like a frame ("not found at /etc/passwd:1:1") must not
+ * be parsed as one: its file would be read and shown.
+ *
+ * @returns undefined when the frames cannot be told apart from the message,
+ * changed after the error was created
+ */
+const removeMessage = (stack: string, message: string): string | undefined => {
+  if (!message) return stack;
+  const end = `${stack}\n`.indexOf(`${message}\n`);
+  return end === -1 ? undefined : stack.slice(end + message.length);
+};
+
 const parseErrorStack = (err: Error): ParsedFrame[] => {
   const cache = new Map<string, ParsedFile | false>();
+  const stack = err.stack || "";
+  const frames = removeMessage(stack, err.message);
 
-  return parseStackTrace(err.stack).map((frame): ParsedFrame => {
+  return parseStackTrace(frames ?? stack).map((frame): ParsedFrame => {
     const isNative = frame.type === "native";
     const isEval = frame.raw.includes("eval at ");
     const fileName = frame.fileName || undefined;
@@ -68,7 +84,7 @@ const parseErrorStack = (err: Error): ParsedFrame[] => {
       functionName: frame.name || undefined,
     };
 
-    if (!isNative && !isEval && fileName) {
+    if (frames !== undefined && !isNative && !isEval && fileName) {
       const localPath = toLocalPath(fileName);
       if (localPath) parsed.file = readFile(localPath, cache);
     }

@@ -100,3 +100,48 @@ test("render omits stack sections in production mode", () => {
   assert.doesNotMatch(result, /Stack:/);
   assert.doesNotMatch(result, /Source Stack:/);
 });
+
+test("render escapes the name, the function names and the paths", () => {
+  const error = new Error("boom");
+  error.name = "<img src=name>";
+  error.stack =
+    "Error: boom\n    at <img src=fn> (/tmp/<img src=path>.js:1:1)\n    at /tmp/<img src=anonymous>.js:1:1";
+
+  for (const production of [false, true]) {
+    const result = createErrorHtmlRenderer({ production }).render(error);
+    assert.doesNotMatch(result, /<img/);
+    assert.match(result, /&lt;img src=name&gt;/);
+  }
+  const result = createErrorHtmlRenderer().renderStack(error);
+  assert.match(result, /&lt;img src=fn&gt;/);
+  assert.match(result, /&lt;img src=path&gt;/);
+  assert.match(result, /&lt;img src=anonymous&gt;/);
+});
+
+test("a message that looks like a frame does not show a file", () => {
+  const renderer = createErrorHtmlRenderer();
+  const tempFilePath = "/tmp/error-html-test-secret.txt";
+  // a single word, not split by the highlighting, and not written as is in this
+  // file, which is shown for its own frames
+  const secret = "secret".repeat(2);
+  writeFileSync(tempFilePath, `${secret}\n`);
+
+  try {
+    for (const message of [
+      `not found at ${tempFilePath}:1:1`,
+      `not found\n    at x (${tempFilePath}:1:1)`,
+      `not found\n    at x (${tempFilePath}:1:1)\n`,
+    ]) {
+      const error = new Error(message);
+      const result = renderer.render(error);
+      assert.ok(!result.includes(secret), message);
+      // the frames of the error are still there, with their source
+      assert.match(result, /File content :/);
+
+      error.message = `wrapped: ${message.trim()}!`;
+      assert.ok(!renderer.render(error).includes(secret), message);
+    }
+  } finally {
+    unlinkSync(tempFilePath);
+  }
+});

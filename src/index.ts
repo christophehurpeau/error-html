@@ -63,7 +63,7 @@ interface Renderer {
   ) => string;
 }
 
-function toAttributeValue(value: unknown): string {
+function toText(value: unknown): string {
   if (
     typeof value === "string" ||
     typeof value === "number" ||
@@ -97,7 +97,7 @@ function tag({
     if (value === true) {
       str += `="${key}"`;
     } else {
-      str += `="${htmlEscape(toAttributeValue(value))}"`;
+      str += `="${htmlEscape(toText(value))}"`;
     }
   });
 
@@ -141,7 +141,7 @@ function renderFrame(
       );
     }
 
-    str += renderer.replaceAppInFilePath(fileName);
+    str += htmlEscape(renderer.replaceAppInFilePath(fileName));
 
     const locationParts: string[] = [];
     if (frame.lineNumber !== null && frame.lineNumber !== undefined) {
@@ -162,9 +162,9 @@ function renderFrame(
   }
 
   if (frame.functionName) {
-    str += frame.functionName;
+    str += htmlEscape(frame.functionName);
   } else if (frame.typeName) {
-    str += `${frame.typeName}.${frame.methodName || "<anonymous>"}`;
+    str += htmlEscape(`${frame.typeName}.${frame.methodName || "<anonymous>"}`);
   }
 
   if (frame.isNative) {
@@ -210,7 +210,7 @@ export function createErrorHtmlRenderer(
       columnNumber: number | null | undefined,
     ) {
       return (
-        `<a download href="${fileProtocol}://${htmlEscape(filePath)}` +
+        `<a download href="${htmlEscape(`${fileProtocol}://${filePath}`)}` +
         `${
           !lineNumber
             ? ""
@@ -250,7 +250,7 @@ export function createErrorHtmlRenderer(
      */
     render(error: ErrorLike) {
       let str = '<div style="text-align: left">';
-      str += `<h1 style="background:#FFF;color:#E07308;border:0;font-size:4em;margin:16px 0 8px;padding:4px 2px;">${error.name}</h1>\n`;
+      str += `<h1 style="background:#FFF;color:#E07308;border:0;font-size:4em;margin:16px 0 8px;padding:4px 2px;">${htmlEscape(toText(error.name))}</h1>\n`;
       if (error.message) {
         str +=
           '<pre style="background:#FFF;color:#222;border:0;font-size:1em;margin:5px 0 0;padding: 0 4px;white-space:pre-wrap;word-wrap:break-word">';
