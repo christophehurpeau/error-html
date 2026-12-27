@@ -52,7 +52,6 @@ In a framework, call the same `renderErrorPage` from its error handler.
 
 - **Create the renderer once.** It keeps no state between two errors.
 - **Convert what is not an error.** Any value can be thrown. `render` throws on `null` and `undefined`, and shows the title "undefined" for a string.
-- **Put nothing after the result in the page.** The fragment does not close its first `<div>`, so the elements that follow it end up inside.
 - **Do not change the message of an error.** When it differs from the one in the stack, the frames are shown without their source code.
 - **Files are read synchronously** on each call to `render`, once per file.
 

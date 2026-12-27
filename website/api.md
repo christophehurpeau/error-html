@@ -42,7 +42,7 @@ const errorHtmlRenderer: ErrorHtmlRenderer = createErrorHtmlRenderer({
 render(error: Error): string
 ```
 
-Returns the HTML of the error, to put [last in the body of a page](./http-server.md#things-to-know).
+Returns the HTML of the error: a `<div>` to put [in a page](./http-server.md).
 
 Call it as a method. Outside production it uses `this`, so a destructured `render` throws:
 
