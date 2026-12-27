@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.7.0](https://github.com/christophehurpeau/error-html/compare/v0.6.1...v0.7.0) (2026-12-27)
+
+### ⚠ BREAKING CHANGES
+
+* return nothing from renderStack in production mode ([#66](https://github.com/christophehurpeau/error-html/issues/66))
+
+### Bug Fixes
+
+* close the first div of the rendered error ([#63](https://github.com/christophehurpeau/error-html/issues/63))
+* match whole directories with appPath and keep the name of node modules ([#64](https://github.com/christophehurpeau/error-html/issues/64))
+* open the file at its line in VS Code with fileProtocol vscode ([#67](https://github.com/christophehurpeau/error-html/issues/67))
+* render any thrown value, with or without this ([#65](https://github.com/christophehurpeau/error-html/issues/65))
+* return nothing from renderStack in production mode ([#66](https://github.com/christophehurpeau/error-html/issues/66))
+
 ## [0.6.1](https://github.com/christophehurpeau/error-html/compare/v0.6.0...v0.6.1) (2026-12-27)
 
 ### Bug Fixes
