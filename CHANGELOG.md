@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.6.1](https://github.com/christophehurpeau/error-html/compare/v0.6.0...v0.6.1) (2026-12-27)
+
+### Bug Fixes
+
+* escape the frames and the name, and never read a file named in the message ([#61](https://github.com/christophehurpeau/error-html/issues/61))
+
 ## [0.6.0](https://github.com/christophehurpeau/error-html/compare/v0.5.1...v0.6.0) (2026-12-25)
 
 ### ⚠ BREAKING CHANGES
