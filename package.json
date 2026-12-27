@@ -45,7 +45,7 @@
     "lint:eslint": "eslint --quiet .",
     "lint:oxlint": "oxlint --quiet",
     "prepare": "pob-root-postinstall",
-    "preview": "node scripts/preview.ts",
+    "preview": "node scripts/preview.js",
     "test": "TZ=UTC node --test 'src/**/*.test.ts'",
     "test:coverage": "TZ=UTC node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" 'src/**/*.test.ts'",
     "test:coverage:generate": "mkdir -p generated-docs && TZ=UTC node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=generated-docs/coverage.lcov --test-coverage-include=\"src/**/*.ts\" 'src/**/*.test.ts'",
