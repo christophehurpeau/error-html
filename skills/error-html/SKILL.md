@@ -33,6 +33,7 @@ export const sendError = (response: ServerResponse, thrown: unknown): void => {
 - Convert thrown values that are not errors, as above: `render` throws on `null` and `undefined`.
 - `error.cause` and `AggregateError` `errors` are not rendered. Render them with their own call.
 - Call `errorHtmlRenderer.render(error)` as a method. `const { render } = errorHtmlRenderer` throws outside production.
+- Browsers block the default `file:` links of the frames. Set `fileProtocol: "vscode"` when the project uses VS Code.
 - The page needs inline styles and inline scripts. Do not send it with a Content-Security-Policy that blocks them.
 
 ## Common mistakes
