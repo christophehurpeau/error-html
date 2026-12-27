@@ -1,0 +1,6 @@
+[
+  { "type": "file", "name": "index", "label": "Introduction" },
+  { "type": "file", "name": "http-server", "label": "HTTP server" },
+  { "type": "file", "name": "production", "label": "Production" },
+  { "type": "file", "name": "api", "label": "API reference" }
+]

@@ -17,28 +17,27 @@
 
 ## Install
 
-```bash
-npm install --save error-html
+```sh
+npm install error-html
 ```
-
-## Screenshot
-
-![screenshot](readme/screenshot.png?raw=true)
-
-This screenshot is generated and kept up to date by the Playwright test in [e2e/](e2e/). Run `pnpm run test:e2e` to regenerate it.
-
-## Related
-
-- [react-error-html](https://npmjs.org/package/react-error-html)
 
 ## Usage
 
-```js
+```ts
 import { createErrorHtmlRenderer } from "error-html";
 
 const errorHtmlRenderer = createErrorHtmlRenderer({
   appPath: process.cwd(),
+  // the default output contains source code and file paths
+  production: process.env.NODE_ENV !== "development",
 });
 
-console.log(errorHtmlRenderer.render(new Error()));
+const html = errorHtmlRenderer.render(new Error("Something failed"));
 ```
+
+## Documentation
+
+- [Introduction](https://christophehurpeau.github.io/error-html/)
+- [HTTP server](https://christophehurpeau.github.io/error-html/http-server.html)
+- [Production](https://christophehurpeau.github.io/error-html/production.html)
+- [API reference](https://christophehurpeau.github.io/error-html/api.html)
