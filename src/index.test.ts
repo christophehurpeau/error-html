@@ -275,3 +275,15 @@ test("render and renderStack do not depend on this", () => {
   assert.match(render(new Error("boom")), /File content :/);
   assert.match(renderStack(new Error("boom")), /File content :/);
 });
+
+test("appPath matches the paths of file URLs that need encoding", () => {
+  const renderer = createErrorHtmlRenderer({ appPath: "/srv/my app" });
+  const error = new Error("boom");
+  error.stack =
+    "Error: boom\n    at run (file:///srv/my%20app/src/caf%C3%A9.js:1:2)";
+
+  const result = renderer.renderStack(error);
+  assert.match(result, />APP\/src\/café\.js:1:2</);
+  // the link stays a valid URL
+  assert.match(result, /href="file:\/\/\/srv\/my%20app\/src\/caf%C3%A9\.js/);
+});
