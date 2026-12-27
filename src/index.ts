@@ -27,8 +27,6 @@ interface StackFrame {
   isNative?: boolean;
   isEval?: boolean;
   functionName?: string;
-  typeName?: string;
-  methodName?: string;
   file?:
     | false
     | {
@@ -163,8 +161,6 @@ function renderFrame(
 
   if (frame.functionName) {
     str += htmlEscape(frame.functionName);
-  } else if (frame.typeName) {
-    str += htmlEscape(`${frame.typeName}.${frame.methodName || "<anonymous>"}`);
   }
 
   if (frame.isNative) {
