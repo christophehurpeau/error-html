@@ -57,7 +57,7 @@
   },
   "dependencies": {
     "errorstacks": "^2.4.2",
-    "escape-goat": "^4.0.0",
+    "escape-goat": "^5.0.0",
     "highlight.js": "^11.13.0"
   },
   "devDependencies": {
